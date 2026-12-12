@@ -1,0 +1,8 @@
+node_modules
+.next
+.env
+*.log
+/storage/
+AGENTS.md
+public/images/*
+!public/images/.gitkeep

@@ -1,0 +1,125 @@
+/* IEPOMS theme – original light-mint design (v5).
+   Change the colours here (@theme). Every page uses them through classes such as bg-brand, text-brand, bg-page.
+   Effects at the bottom: .glass (layered frosted panels), .laser-border / .laser-beams (moving glow lines),
+   .tilt (3D cards, driven by components/Tilt.jsx). All motion stops for people who turn on "reduce motion". */
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #0fb98d;        /* mint green: buttons, links, highlights */
+  --color-brand-dark: #0a9572;
+  --color-brand-light: #a6f4d9;
+  --color-laser: #2ff5c8;        /* glow colour of the laser lines */
+  --color-laser-2: #5ad8ff;      /* second glow colour (cool cyan) */
+  --color-ink: #12312a;          /* text: deep green-grey */
+  --color-page: #effcf7;         /* light mint page background */
+  --color-mint-100: #dcf8ee;
+  --color-mint-200: #c3f1e1;
+}
+
+@layer base {
+  html { color: var(--color-ink); background: var(--color-page); }
+  body {
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 100% -10%, rgba(90, 216, 255, .14), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(47, 245, 200, .18), transparent 60%),
+      var(--color-page);
+    background-attachment: fixed;
+  }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .6; }
+  ::selection { background: var(--color-brand-light); }
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-white/80 bg-white/75 shadow-[0_10px_30px_-12px_rgba(15,90,70,.25)] backdrop-blur-md; }
+  .card-head { @apply flex items-center justify-between gap-3 border-b border-mint-200/70 px-5 py-3 font-semibold; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-br from-brand to-brand-dark px-4 py-2 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(15,185,141,.7)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-6px_rgba(15,185,141,.8)]; }
+  .btn-dark { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-black; }
+  .btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-mint-200 bg-white/80 px-4 py-2 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand-dark; }
+  .btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700; }
+  .btn-success { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700; }
+  .input { @apply w-full rounded-xl border border-mint-200 bg-white/90 px-3 py-2 text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15; }
+  .label { @apply mb-1 block text-sm font-medium text-ink/80; }
+  .field-error { @apply mt-1 text-xs text-rose-600; }
+  .muted { @apply text-slate-500; }
+  .table { @apply w-full text-sm; }
+  .table th { @apply border-b border-mint-200/70 bg-mint-100/50 px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .table td { @apply border-b border-mint-100 px-4 py-3 align-top; }
+  .link { @apply font-medium text-brand-dark hover:underline; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full border border-mint-200 bg-white/80 px-3 py-1 text-xs font-semibold text-brand-dark; }
+}
+
+/* ---------------------------------------------------------------- layered glass */
+.glass {
+  background: linear-gradient(135deg, rgba(255,255,255,.78), rgba(255,255,255,.45));
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 20px 45px -20px rgba(15,90,70,.35);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* ---------------------------------------------------------------- laser glow border (rotating light) */
+@property --laser-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.laser-border { position: relative; isolation: isolate; }
+.laser-border::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 0; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--laser-angle), transparent 0 70%, var(--color-laser) 80%, var(--color-laser-2) 88%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: laser-spin 4.5s linear infinite;
+  filter: drop-shadow(0 0 6px var(--color-laser));
+}
+@keyframes laser-spin { to { --laser-angle: 360deg; } }
+
+/* ---------------------------------------------------------------- laser beams (moving light lines) */
+.laser-beams { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.laser-beams span {
+  position: absolute; height: 2px; width: 45%; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-laser), #fff, var(--color-laser-2), transparent);
+  box-shadow: 0 0 12px var(--color-laser), 0 0 24px rgba(47,245,200,.6);
+  opacity: .75; animation: laser-sweep 7s linear infinite;
+}
+.laser-beams span:nth-child(1) { top: 18%; left: -50%; animation-delay: 0s; }
+.laser-beams span:nth-child(2) { top: 46%; left: -50%; animation-delay: 2.3s; width: 30%; }
+.laser-beams span:nth-child(3) { top: 74%; left: -50%; animation-delay: 4.6s; width: 55%; }
+.laser-beams span:nth-child(4) { top: 32%; left: -50%; animation-delay: 5.8s; width: 25%; transform: rotate(-8deg); }
+@keyframes laser-sweep { from { transform: translateX(0); } to { transform: translateX(330%); } }
+
+.laser-line { height: 2px; background: linear-gradient(90deg, transparent, var(--color-laser), var(--color-laser-2), transparent); box-shadow: 0 0 10px var(--color-laser); }
+
+/* faint grid behind the hero, like a light table */
+.grid-glow {
+  background-image: linear-gradient(rgba(15,185,141,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(15,185,141,.10) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
+}
+
+/* ---------------------------------------------------------------- 3D */
+.scene { perspective: 1100px; }
+.tilt { transform-style: preserve-3d; transition: transform .25s ease, box-shadow .25s ease; will-change: transform; }
+.tilt .pop { transform: translateZ(40px); }
+.tilt .pop-sm { transform: translateZ(20px); }
+.float-3d { animation: float-3d 7s ease-in-out infinite; transform-style: preserve-3d; }
+@keyframes float-3d {
+  0%, 100% { transform: rotateX(14deg) rotateY(-18deg) translateY(0); }
+  50% { transform: rotateX(10deg) rotateY(-10deg) translateY(-10px); }
+}
+
+/* ---------------------------------------------------------------- before / after slider */
+.compare { position: relative; overflow: hidden; user-select: none; touch-action: pan-y; }
+.compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.compare .handle { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 12px var(--color-laser), 0 0 2px var(--color-laser); }
+
+@media (prefers-reduced-motion: reduce) {
+  .laser-border::before, .laser-beams span, .float-3d { animation: none !important; }
+  .tilt { transition: none; }
+}
+
+/* Printing (for example the Reports page): hide menus and buttons. */
+@media print {
+  aside, header, footer, button, form { display: none !important; }
+  main { padding: 0 !important; }
+  .card { break-inside: avoid; box-shadow: none; backdrop-filter: none; }
+  body { background: #fff; }
+}
